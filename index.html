@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioPulse | الاختبار الشامل</title>
+    <style>
+        :root {
+            --bg-dark: #070b19; 
+            --card-dark: #0f172a; 
+            --primary-glow: #00ff87; 
+            --accent-glow: #00d2ff; 
+            --text-light: #f8fafc; 
+            --text-muted: #94a3b8; 
+            --error-glow: #ff4a5a; 
+            --border-color: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            padding: 20px;
+            user-select: none;
+            -webkit-user-select: none;
+            background-image: radial-gradient(rgba(0, 210, 255, 0.05) 1px, transparent 0);
+            background-size: 24px 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            background: var(--card-dark);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 210, 255, 0.1);
+            border: 1px solid var(--border-color);
+            text-align: right;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 25px;
+            margin-bottom: 30px;
+        }
+
+        .brand-logo {
+            max-width: 150px;
+            height: auto;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0, 255, 135, 0.2);
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .header h1 {
+            color: var(--text-light);
+            font-size: 28px;
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* شاشة تسجيل الاسم */
+        #welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .student-name-box {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 25px auto;
+            max-width: 500px;
+            border: 1px solid var(--border-color);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .student-name-box label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 16px;
+            color: var(--accent-glow);
+        }
+
+        .student-name-box input {
+            width: 100%;
+            padding: 14px;
+            background: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 18px;
+            color: var(--text-light);
+            outline: none;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .student-name-box input:focus {
+            border-color: var(--accent-glow);
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, var(--accent-glow), var(--primary-glow));
+            color: var(--bg-dark);
+            border: none;
+            padding: 14px 50px;
+            font-size: 18px;
+            font-weight: 800;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 255, 135, 0.3);
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 210, 255, 0.5);
+        }
+
+        /* شاشة الامتحان الرئيسية */
+        #quiz-screen {
+            display: none;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            padding: 14px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .timer {
+            color: var(--error-glow);
+            text-shadow: 0 0 5px rgba(255, 74, 90, 0.3);
+            font-size: 18px;
+        }
+
+        /* شريط التقدم */
+        .progress-container {
+            background-color: #1e293b;
+            border-radius: 10px;
+            position: relative;
+            margin-bottom: 25px;
+            height: 22px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--accent-glow), var(--primary-glow));
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 135, 0.5);
+        }
+
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text-light);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        /* لوحة مربعات أرقام الأسئلة الـ 30 */
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+            gap: 8px;
+            margin-bottom: 25px;
+            background: #131d31;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .grid-item {
+            background: var(--card-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 10px 0;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .grid-item.active {
+            border-color: var(--accent-glow);
+            background: rgba(0, 210, 255, 0.15);
+            color: var(--accent-glow);
+            box-shadow: 0 0 8px rgba(0, 210, 255, 0.4);
+        }
+
+        .grid-item.answered {
+            background: #27354d;
+            border-color: var(--border-color);
+            color: var(--primary-glow);
+        }
+
+        /* كارد السؤال الواحد */
+        .question-wrapper {
+            min-height: 250px;
+        }
+
+        .question-card {
+            display: none;
+            background: var(--card-dark);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            color: var(--text-light);
+            border-right: 3px solid var(--accent-glow);
+            padding-right: 10px;
+        }
+
+        .options-list {
+            list-style: none;
+        }
+
+        .option-item {
+            margin-bottom: 12px;
+        }
+
+        .option-item label {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            background: #131d31;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-muted);
+        }
+
+        .option-item input[type="radio"] {
+            margin-left: 12px;
+            accent-color: var(--primary-glow);
+            transform: scale(1.2);
+        }
+
+        .option-item label:hover {
+            background: #1e293b;
+            color: var(--text-light);
+            border-color: var(--accent-glow);
+        }
+
+        .option-item input[type="radio"]:checked + span {
+            color: var(--primary-glow);
+            font-weight: bold;
+        }
+
+        /* أزرار التحكم السفلى */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .prev-btn {
+            background: #1e293b;
+            color: var(--text-light);
+            border: 1px solid var(--border-color);
+        }
+
+        .prev-btn:hover { background: #2d3748; }
+
+        .next-btn {
+            background: linear-gradient(135deg, #0099ff, var(--accent-glow));
+            color: var(--bg-dark);
+            font-weight: 800;
+        }
+
+        .next-btn:hover { box-shadow: 0 0 12px rgba(0, 210, 255, 0.4); }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary-glow), #2a9d8f);
+            color: var(--bg-dark);
+            font-weight: 800;
+            display: none;
+        }
+        .submit-btn:hover { box-shadow: 0 0 12px rgba(0, 255, 135, 0.4); }
+
+        /* شاشة النتيجة النهائية */
+        .result-box {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            background: #131d31;
+            border: 2px solid var(--accent-glow);
+            border-radius: 15px;
+            margin-top: 25px;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
+        }
+
+        .score-display {
+            font-size: 54px;
+            font-weight: 900;
+            color: var(--text-light);
+            margin: 20px 0;
+            text-shadow: 0 0 15px rgba(0, 255, 135, 0.3);
+        }
+
+        .score-display span {
+            color: var(--primary-glow);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 450px;
+            margin: 25px auto 0;
+        }
+
+        .btn-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .btn-link:hover { transform: scale(1.03); }
+        .btn-whatsapp-private { background: #25d366; color: #fff; }
+        .btn-whatsapp-group { background: #00a884; color: #fff; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <img src="https://a.top4top.io/p_3814zppxo1.jpg" alt="BioPulse Logo" class="brand-logo">
+        <h1>🧬 منصة BioPulse التعليمية 🩺</h1>
+        <p>الاختبار الشامل الدوري (30 سؤال) - تحت إشراف د. معاذ حسام</p>
+    </div>
+
+    <div id="welcome-screen">
+        <div class="student-name-box">
+            <label for="student-name">📋 أهلاً بك يا دكتور، اكتب اسمك الثنائي للبدء:</label>
+            <input type="text" id="student-name" placeholder="مثال: أحمد محمود" required>
+        </div>
+        <button class="start-btn" onclick="startQuiz()">ابدأ الاختبار الآن 🚀</button>
+    </div>
+
+    <div id="quiz-screen">
+        <div class="quiz-info">
+            <div>الطبيب الممتحن: <span id="display-student-name" style="color:var(--accent-glow);"></span></div>
+            <div class="timer">⏳ الوقت المتبقي: <span id="time-display">30:00</span></div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+            <div class="progress-text" id="progress-text">نسبة الإنجاز: 0%</div>
+        </div>
+
+        <div class="questions-grid" id="questions-grid"></div>
+
+        <form id="quiz-form">
+            <div class="question-wrapper" id="question-wrapper">
+                
+                <div class="question-card active" data-q="1">
+                    <div class="question-text">1. ما السبب المباشر لعدم انفصال الروابط المستعرضة عن خيوط الأكتين بعد انتهاء السيال العصبي؟</div>
+                    <ul class="options-list">
+                        <li class="option-item"><label><input type="radio" name="q1" value="A"> <span>أ) زيادة أيونات الكالسيوم في الساركوبلازم</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q1" value="B"> <span>ب) تناقص جزيئات ATP داخل الليفة العضلية</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q1" value="C"> <span>ج) زيادة إنزيم الكولين إستيريز</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q1" value="D"> <span>د) غياب السیال العصبي تماماً</span></label></li>
+                    </ul>
+                </div>
+
+                <div class="question-card" data-q="2">
+                    <div class="question-text">2. إذا وجد مريض يعاني من تضخم الغدة الدرقية أن تركيز هرمون TSH مرتفع جداً بينما الثيروكسين منخفض، فما التفسير?</div>
+                    <ul class="options-list">
+                        <li class="option-item"><label><input type="radio" name="q2" value="A"> <span>أ) خلل في مستقبلات الغدة الدرقية أو نقص حاد في اليود</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q2" value="B"> <span>ب) زيادة نشاط خلايا الفص الأمامي للنخامية بشكل ورمي حميد</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q2" value="C"> <span>ج) حدوث تغذية راجعة إيجابية من الدرقية</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q2" value="D"> <span>د) خلل في خلايا الهيبوثلامس</span></label></li>
+                    </ul>
+                </div>
+
+                <div class="question-card" data-q="3">
+                    <div class="question-text">3. ما الدور الأساسي المناعي الذي تلعبه الخلايا السرتولية لحماية الحيوانات المنوية؟</div>
+                    <ul class="options-list">
+                        <li class="option-item"><label><input type="radio" name="q3" value="A"> <span>أ) إفراز هرمون التستوستيرون لتنشيط المناعة الفطرية</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q3" value="B"> <span>ب) تكوين حاجز دموي لحماية الحيوانات المنوية من خلايا الجسم الأكولة</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q3" value="C"> <span>ج) إفراز سائل قلوي لقتل البكتيريا المهبلية</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q3" value="D"> <span>د) إنتاج الأجسام المضادة النوعية</span></label></li>
+                    </ul>
+                </div>
+
+                <div class="question-card" data-q="4">
+                    <div class="question-text">4. خلية نباتية أنتجت مركبات كيميائية سامة مثل الفينولات لم تكن موجودة بها قبل الإصابة. ماذا يمثل هذا؟</div>
+                    <ul class="options-list">
+                        <li class="option-item"><label><input type="radio" name="q4" value="A"> <span>أ) مناعة تركيبية موجودة سلفاً</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q4" value="B"> <span>ب) مناعة تركيبية مكتسبة (مستحثة)</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q4" value="C"> <span>ج) مناعة بيوكيميائية مستحثة نتيجة الإصابة</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q4" value="D"> <span>د) مناعة فطرية خلوية ميكانيكية</span></label></li>
+                    </ul>
+                </div>
+
+                <div class="question-card" data-q="5">
+                    <div class="question-text">5. الإنزيم الذي يعمل على كسر الروابط الهيدروجينية بين القواعد النيتروجينية المتكاملة أولاً أثناء تضاعف DNA هو:</div>
+                    <ul class="options-list">
+                        <li class="option-item"><label><input type="radio" name="q5" value="A"> <span>أ) إنزيم البلمرة (Polymerase)</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q5" value="B"> <span>ب) إنزيم اللولب (Helicase)</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q5" value="C"> <span>ج) إنزيم الربط (Ligase)</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q5" value="D"> <span>د) إنزيم القصر (Restriction)</span></label></li>
+                    </ul>
+                </div>
+
+                <div class="question-card" data-q="6">
+                    <div class="question-text">6. عند حقن فأر بسلالة بكتيريا (S) مقتولة حرارياً بعد معاملتها بإنزيم ريبونيوكليز، مضافاً إليها سلالة (R) حية:</div>
+                    <ul class="options-list">
+                        <li class="option-item"><label><input type="radio" name="q6" value="A"> <span>أ) لا يموت الفأر لعدم حدوث تحول</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q6" value="B"> <span>ب) يموت الفأر بسبب حدوث تحول وراثي لسلالة R إلى S حية</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q6" value="C"> <span>ج) يموت الفأر بسبب سمية إنزيم الريبونيوكليز</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q6" value="D"> <span>د) تتحول السلالة S الحية إلى R</span></label></li>
+                    </ul>
+                </div>
+
+                <div class="question-card" data-q="7">
+                    <div class="question-text">7. ما التغير الحادث في الدعامة الفسيولوجية لخلية نباتية عند وضعها في محلول سكري عالي التركيز؟</div>
+                    <ul class="options-list">
+                        <li class="option-item"><label><input type="radio" name="q7" value="A"> <span>أ) تزداد الدعامة الفسيولوجية لدخول الماء بالخاصية الأسموزية</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q7" value="B"> <span>ب) تقل الدعامة الفسيولوجية نتيجة خروج الماء وانكماش الفجوة العصارية</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q7" value="C"> <span>ج) تظل ثابتة لعدم تأثر الجدار الخلوي بالسكريات</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q7" value="D"> <span>د) تكتسب الخلية دعامة تركيبية بدلاً منها</span></label></li>
+                    </ul>
+                </div>
+
+                <div class="question-card" data-q="8">
+                    <div class="question-text">8. ما السبب الوراثي وراء عدم قدرة جزيئات الـ tRNA على حمل أكثر من حمض أميني واحد في نفس الوقت؟</div>
+                    <ul class="options-list">
+                        <li class="option-item"><label><input type="radio" name="q8" value="A"> <span>أ) لأن حجم الجزيء صغير جداً</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q8" value="B"> <span>ب) لأن جزيء الـ tRNA يحتوي على تتابع مضاد كودون واحد محدد</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q8" value="C"> <span>ج) بسبب غياب روابط التساهمية عند النهاية 5'</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q8" value="D"> <span>د) لارتباطه بالريبوسوم بشكل دائم</span></label></li>
+                    </ul>
+                </div>
+
+                <div class="question-card" data-q="9">
+                    <div class="question-text">9. فيروسات تهاجم خلايا ليمفاوية مما يؤدي لشلل المناعة الخلطية والخلوية معاً. ما هذه الخلايا المستهدفة؟</div>
+                    <ul class="options-list">
+                        <li class="option-item"><label><input type="radio" name="q9" value="A"> <span>أ) الخلايا البائية البلازمية</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q9" value="B"> <span>ب) الخلايا التائية المساعدة (Th)</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q9" value="C"> <span>ج) الخلايا التائية السامة (Tc)</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q9" value="D"> <span>د) الخلايا القاتلة الطبيعية (NK)</span></label></li>
+                    </ul>
+                </div>
+
+                <div class="question-card" data-q="10">
+                    <div class="question-text">10. ما النتيجة المترتبة على استئصال المبيضين لامرأة حامل في شهرها الخامس؟</div>
+                    <ul class="options-list">
+                        <li class="option-item"><label><input type="radio" name="q10" value="A"> <span>أ) حدوث إجهاض فوري لغياب البروجسترون</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q10" value="B"> <span>ب) يستمر الحمل طبيعياً لاعتماد الجنين على مشيمة الرحم في إفراز البروجسترون</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q10" value="C"> <span>ج) يتوقف نمو الجنين دون حدوث إجهاض</span></label></li>
+                        <li class="option-item"><label><input type="radio" name="q10" value="D"> <span>د) يفرز المبيض الآخر هرمونات بديلة تلقائياً</span></label></li>
+                    </ul>
+                </div>
+
+                <div class="question-card" data-q="11"><div class="question-text">11. ما سبب عدم عودة غشاء الليفة العضلية إلى حالة الراحة (الاستقطاب) رغم توقف المؤثر؟</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q11" value="A"> <span>أ) غياب جزيئات الـ ATP</span></label></li><li class="option-item"><label><input type="radio" name="q11" value="B"> <span>ب) خروج البوتاسيوم</span></label></li><li class="option-item"><label><input type="radio" name="q11" value="C"> <span>ج) تراكم حمض اللاتيك</span></label></li><li class="option-item"><label><input type="radio" name="q11" value="D"> <span>د) دخول الكالسيوم</span></label></li></ul></div>
+                <div class="question-card" data-q="12"><div class="question-text">12. الأثر الناتج لشخص تعرض لحادث أدى إلى قطع كامل في وتر أخيل؟</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q12" value="A"> <span>أ) آلام خفيفة</span></label></li><li class="option-item"><label><input type="radio" name="q12" value="B"> <span>ب) ثقل حركة القدم وعدم القدرة على المشي وجراحة فورية</span></label></li><li class="option-item"><label><input type="radio" name="q12" value="C"> <span>ج) عدم ثني الركبة</span></label></li><li class="option-item"><label><input type="radio" name="q12" value="D"> <span>د) تآكل الغضاريف</span></label></li></ul></div>
+                <div class="question-card" data-q="13"><div class="question-text">13. ما التأثير المباشر لزيادة إفراز هرمون الألدوستيرون على تركيب البول؟</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q13" value="A"> <span>أ) زيادة الصوديوم ونقص البوتاسيوم</span></label></li><li class="option-item"><label><input type="radio" name="q13" value="B"> <span>ب) نقص تركيز الصوديوم وزيادة تركيز البوتاسيوم في البول</span></label></li><li class="option-item"><label><input type="radio" name="q13" value="C"> <span>ج) زيادة الماء مخففاً</span></label></li><li class="option-item"><label><input type="radio" name="q13" value="D"> <span>د) خروج الجلوكوز</span></label></li></ul></div>
+                <div class="question-card" data-q="14"><div class="question-text">14. الهرمون الذي ينخفض إفرازه لمنع تكوين بويضات جديدة بعد حدوث الإخصاب هو:</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q14" value="A"> <span>أ) هرمون الـ LH</span></label></li><li class="option-item"><label><input type="radio" name="q14" value="B"> <span>ب) هرمون الـ FSH</span></label></li><li class="option-item"><label><input type="radio" name="q14" value="C"> <span>ج) الاستروجين</span></label></li><li class="option-item"><label><input type="radio" name="q14" value="D"> <span>د) الأوكسيتوسين</span></label></li></ul></div>
+                <div class="question-card" data-q="15"><div class="question-text">15. الظروف البيئية التي تدفع الهيدرا للجوء إلى التكاثر الجنسي بالأمشاج هي:</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q15" value="A"> <span>أ) وفرة الغذاء واعتدال الحرارة</span></label></li><li class="option-item"><label><input type="radio" name="q15" value="B"> <span>ب) تعرض البيئة المائية للجفاف أو برودة الطقس الشديدة</span></label></li><li class="option-item"><label><input type="radio" name="q15" value="C"> <span>ج) زيادة نسبة الأكسجين</span></label></li><li class="option-item"><label><input type="radio" name="q15" value="D"> <span>د) غياب التيارات</span></label></li></ul></div>
+                <div class="question-card" data-q="16"><div class="question-text">16. ما التفسير العلمي لخلو فواكه الموز والبرتقال البسري من البذور؟</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q16" value="A"> <span>أ) انقسام ميوزي متكرر</span></label></li><li class="option-item"><label><input type="radio" name="q16" value="B"> <span>ب) حدوث إثمار عذري طبيعي أو صناعي دون عملية إخصاب</span></label></li><li class="option-item"><label><input type="radio" name="q16" value="C"> <span>ج) تحلل التخت والمبيض</span></label></li><li class="option-item"><label><input type="radio" name="q16" value="D"> <span>د) رش الثمار بالإيثيلين</span></label></li></ul></div>
+                <div class="question-card" data-q="17"><div class="question-text">17. الخلايا المناعية التي تتعرف على الميكروب مباشرة دون الحاجة لوجود بروتين MHC هي:</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q17" value="A"> <span>أ) الخلايا التائية السامة</span></label></li><li class="option-item"><label><input type="radio" name="q17" value="B"> <span>ب) الخلايا البائية الحرة (B-cells)</span></label></li><li class="option-item"><label><input type="radio" name="q17" value="C"> <span>ج) الخلايا التائية المساعدة</span></label></li><li class="option-item"><label><input type="radio" name="q17" value="D"> <span>د) الخلايا البلعمية الثابتة</span></label></li></ul></div>
+                <div class="question-card" data-q="18"><div class="question-text">18. المادة الكيميائية المسؤولة عن زيادة نفاذية الأوعية الدموية وتمددها في الالتهاب هي:</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q18" value="A"> <span>أ) الإنترفيرونات</span></label></li><li class="option-item"><label><input type="radio" name="q18" value="B"> <span>ب) الهيستامين</span></label></li><li class="option-item"><label><input type="radio" name="q18" value="C"> <span>ج) الكيموكينات</span></label></li><li class="option-item"><label><input type="radio" name="q18" value="D"> <span>د) المتممات</span></label></li></ul></div>
+                <div class="question-card" data-q="19"><div class="question-text">19. الآلية الأكثر كفاءة للأجسام المضادة لمواجهة الفيروسات ومنعها من اختراق الخلية:</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q19" value="A"> <span>أ) طريقة التلازن</span></label></li><li class="option-item"><label><input type="radio" name="q19" value="B"> <span>ب) طريقة التعادل</span></label></li><li class="option-item"><label><input type="radio" name="q19" value="C"> <span>ج) طريقة الترسيب</span></label></li><li class="option-item"><label><input type="radio" name="q19" value="D"> <span>د) إبطال مفعول السموم</span></label></li></ul></div>
+                <div class="question-card" data-q="20"><div class="question-text">20. نوع الانقسام الذي تعتمد عليه خلايا الذاكرة عند دخول نفس الميكروب للمرة الثانية:</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q20" value="A"> <span>أ) ميوزي أول</span></label></li><li class="option-item"><label><input type="radio" name="q20" value="B"> <span>ب) انقسام ميتوزي سريع لإنتاج خلايا بلازمية وتائية نشطة</span></label></li><li class="option-item"><label><input type="radio" name="q20" value="C"> <span>ج) ميوزي ثان مشروط</span></label></li><li class="option-item"><label><input type="radio" name="q20" value="D"> <span>د) اندماج خلوي</span></label></li></ul></div>
+                <div class="question-card" data-q="21"><div class="question-text">21. أول كودون تبدأ به عملية بناء سلسلة عديد الببتيد على الـ mRNA والحمض له:</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q21" value="A"> <span>أ) UAA - فاليين</span></label></li><li class="option-item"><label><input type="radio" name="q21" value="B"> <span>ب) AUG - ميثيونين</span></label></li><li class="option-item"><label><input type="radio" name="q21" value="C"> <span>ج) UGA - تريبتوفان</span></label></li><li class="option-item"><label><input type="radio" name="q21" value="D"> <span>د) GUG - ميثيونين</span></label></li></ul></div>
+                <div class="question-card" data-q="22"><div class="question-text">22. إذا كانت نسبة الأدينين في شريط DNA واحد تساوي 20%، فكم تكون نسبة الثايمين فيه؟</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q22" value="A"> <span>أ) 20% حتماً</span></label></li><li class="option-item"><label><input type="radio" name="q22" value="B"> <span>ب) لا يمكن تحديدها بدقة من معطيات شريط واحد</span></label></li><li class="option-item"><label><input type="radio" name="q22" value="C"> <span>ج) 80% دائماً</span></label></li><li class="option-item"><label><input type="radio" name="q22" value="D"> <span>د) 30%</span></label></li></ul></div>
+                <div class="question-card" data-q="23"><div class="question-text">23. الرابطة الكيميائية المسؤولة عن ربط النيوكليوتيدات المتتالية معاً في شريط الـ DNA الواحد:</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q23" value="A"> <span>أ) روابط هيدروجينية</span></label></li><li class="option-item"><label><input type="radio" name="q23" value="B"> <span>ب) روابط تساهمية قوية</span></label></li><li class="option-item"><label><input type="radio" name="q23" value="C"> <span>ج) روابط ببتيدية</span></label></li><li class="option-item"><label><input type="radio" name="q23" value="D"> <span>د) روابط أيونية</span></label></li></ul></div>
+                <div class="question-card" data-q="24"><div class="question-text">24. أي مما يلي يختلف فيه الـ DNA في حقيقيات النواة عن أوليات النواة؟</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q24" value="A"> <span>أ) نوع القواعد</span></label></li><li class="option-item"><label><input type="radio" name="q24" value="B"> <span>ب) ارتباطه بالبروتينات الهيستونية وغير الهيستونية لتكوين الكروماتين</span></label></li><li class="option-item"><label><input type="radio" name="q24" value="C"> <span>ج) الاتجاه الفراغي الهيكلي</span></label></li><li class="option-item"><label><input type="radio" name="q24" value="D"> <span>د) طريقة التضاعف بالبلمرة</span></label></li></ul></div>
+                <div class="question-card" data-q="25"><div class="question-text">25. التغير السريع الحادث في جسم مريض حقن بجرعة زائدة خطيرة من هرمون الإنسولين:</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q25" value="A"> <span>أ) ارتفاع ضغط الدم</span></label></li><li class="option-item"><label><input type="radio" name="q25" value="B"> <span>ب) انخفاض حاد في جلوكوز الدم وزيادة تخزين الجليكوجين بالكبد</span></label></li><li class="option-item"><label><input type="radio" name="q25" value="C"> <span>ج) تكسير الجليكوجين بالعضلات</span></label></li><li class="option-item"><label><input type="radio" name="q25" value="D"> <span>د) تثبيط هرمون النمو</span></label></li></ul></div>
+                <div class="question-card" data-q="26"><div class="question-text">26. ما الدور الكيميائي والمناعي الأساسي لإنزيمات القصر (التقييد) في البكتيريا؟</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q26" value="A"> <span>أ) بناء mRNA</span></label></li><li class="option-item"><label><input type="radio" name="q26" value="B"> <span>ب) تقطيع الـ DNA الفيروسي الغريب عند مواقع تعرف محددة لحماية نفسها</span></label></li><li class="option-item"><label><input type="radio" name="q26" value="C"> <span>ج) إضافة مجموعات الميثيل</span></label></li><li class="option-item"><label><input type="radio" name="q26" value="D"> <span>د) تجميع البلازميدات</span></label></li></ul></div>
+                <div class="question-card" data-q="27"><div class="question-text">27. أي الثمار التالية تنتج عن تلقيح وإخصاب حقيقي وتعتبر ثمرة كاذبة؟</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q27" value="A"> <span>أ) المانجو والبلح</span></label></li><li class="option-item"><label><input type="radio" name="q27" value="B"> <span>ب) ثمار التفاح حيث يتشحم فيها التخت بالغذاء</span></label></li><li class="option-item"><label><input type="radio" name="q27" value="C"> <span>ج) البطيخ عديم البذور</span></label></li><li class="option-item"><label><input type="radio" name="q27" value="D"> <span>د) الفراولة</span></label></li></ul></div>
+                <div class="question-card" data-q="28"><div class="question-text">28. في تجارب إيفري، ما الذي أكد للعلماء أن الـ DNA هو المادة الوراثية وليس البروتين؟</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q28" value="A"> <span>أ) عزل المادة نقية 100%</span></label></li><li class="option-item"><label><input type="radio" name="q28" value="B"> <span>ب) معاملة المادة النشطة بإنزيم دي أكسي ريبونيوكليز الذي دمر الـ DNA فتوقفت عملية التحول الوراثي</span></label></li><li class="option-item"><label><input type="radio" name="q28" value="C"> <span>ج) صبغ البروتين بالكبريت</span></label></li><li class="option-item"><label><input type="radio" name="q28" value="D"> <span>د) موت جميع الفئران بالبروتين</span></label></li></ul></div>
+                <div class="question-card" data-q="29"><div class="question-text">29. حدوث شد عضلي مفاجئ وصاحبه تمزق حاد في العضلة ونزيف دموي موضعي:</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q29" value="A"> <span>أ) تراكم حمض الخليك</span></label></li><li class="option-item"><label><input type="radio" name="q29" value="B"> <span>ب) استمرار ارتباط الروابط المستعرضة مع بذل مجهود عنيف أدى لتمزق الألياف</span></label></li><li class="option-item"><label><input type="radio" name="q29" value="C"> <span>ج) غياب أيونات الكالسيوم</span></label></li><li class="option-item"><label><input type="radio" name="q29" value="D"> <span>د) زيادة سرعة السيالات</span></label></li></ul></div>
+                <div class="question-card" data-q="30"><div class="question-text">30. ما التتابع المتمم على شريط الـ DNA القالب المقابل لكودون الوقف UAA الموجود على الـ mRNA؟</div><ul class="options-list"><li class="option-item"><label><input type="radio" name="q30" value="A"> <span>أ) AUU</span></label></li><li class="option-item"><label><input type="radio" name="q30" value="B"> <span>ب) ATT</span></label></li><li class="option-item"><label><input type="radio" name="q30" value="C"> <span>ج) TAA</span></label></li><li class="option-item"><label><input type="radio" name="q30" value="D"> <span>د) ATC</span></label></li></ul></div>
+
+            </div>
+
+            <div class="nav-buttons">
+                <button type="button" class="nav-btn prev-btn" id="prev-btn" onclick="navigate(-1)">السؤال السابق</button>
+                <button type="button" class="nav-btn next-btn" id="next-btn" onclick="navigate(1)">السؤال التالي 🩺</button>
+                <button type="button" class="nav-btn submit-btn" id="submit-btn" onclick="confirmSubmission()">إنهاء الاختبار وتسليم الإجابات 🔒</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="result-box" id="result-box">
+        <h2>🔒 أحسنت يا دكتور! تم تشفير وتسليم إجاباتك بنجاح</h2>
+        <p style="margin: 10px 0; font-size: 18px; color: var(--text-muted);">درجتك الأكاديمية النهائية هي:</p>
+        <div class="score-display" id="final-score">0 / 30</div>
+        <p style="color: var(--accent-glow); font-size: 14px; margin-bottom: 25px;">🧬 تم إخفاء التقرير التفصيلي للإجابات لدواعي السرية الأكاديمية</p>
+        
+        <div class="action-buttons">
+            <a href="#" id="whatsapp-private-link" target="_blank" class="btn-link btn-whatsapp-private">
+                📱 اضغط لإرسال النتيجة فوراً للدكتور واستلام الـ PDF
+            </a>
+            <a href="https://whatsapp.com/channel/0029VbCv2Gp2Jl8EHbEpTQ3w " id="whatsapp-group-link" target="_blank" class="btn-link btn-whatsapp-group">
+                📢 انضم لجروب مناقشات BioPulse الرسمي على الواتساب
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const correctAnswers = { 
+        q1: "B", q2: "A", q3: "B", q4: "C", q5: "B", 
+        q6: "B", q7: "B", q8: "B", q9: "B", q10: "B",
+        q11: "A", q12: "B", q13: "B", q14: "B", q15: "B",
+        q16: "B", q17: "B", q18: "B", q19: "B", q20: "B",
+        q21: "B", q22: "B", q23: "B", q24: "B", q25: "B",
+        q26: "B", q27: "B", q28: "B", q29: "B", q30: "B"
+    };
+
+    const totalQuestions = Object.keys(correctAnswers).length;
+    let currentQuestionIndex = 1;
+    let studentName = "";
+    let timeInSeconds = 30 * 60; 
+    let countdownInterval;
+
+    const gridContainer = document.getElementById('questions-grid');
+    for (let i = 1; i <= totalQuestions; i++) {
+        const item = document.createElement('div');
+        item.className = `grid-item ${i === 1 ? 'active' : ''}`;
+        item.id = `grid-i-${i}`;
+        item.textContent = i;
+        item.setAttribute('onclick', `jumpToQuestion(${i})`);
+        gridContainer.appendChild(item);
+    }
+
+    function startQuiz() {
+        const nameInput = document.getElementById('student-name').value.trim();
+        if (!nameInput || nameInput.length < 3) {
+            alert("برجاء إدخال اسمك الثنائي بشكل صحيح لبدء الامتحان يا دكتور!");
+            return;
+        }
+        studentName = nameInput;
+        document.getElementById('display-student-name').textContent = studentName;
+        
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'block';
+        
+        startTimer();
+    }
+
+    function startTimer() {
+        const timerElement = document.getElementById('time-display');
+        countdownInterval = setInterval(() => {
+            let minutes = Math.floor(timeInSeconds / 60);
+            let seconds = timeInSeconds % 60;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            timerElement.textContent = `${minutes}:${seconds}`;
+
+            if (timeInSeconds <= 0) {
+                clearInterval(countdownInterval);
+                alert("انتهت النصف ساعة الخاصة بالاختبار! يتم حفظ البيانات حالياً.");
+                submitQuiz();
+            }
+            timeInSeconds--;
+        }, 1000);
+    }
+
+    function jumpToQuestion(qNum) {
+        document.querySelector('.question-card.active').classList.remove('active');
+        document.querySelector('.grid-item.active').classList.remove('active');
+        
+        document.querySelector(`[data-q="${qNum}"]`).classList.add('active');
+        document.getElementById(`grid-i-${qNum}`).classList.add('active');
+        
+        currentQuestionIndex = qNum;
+        updateNavButtons();
+    }
+
+    function navigate(direction) {
+        let newIndex = currentQuestionIndex + direction;
+        if (newIndex >= 1 && newIndex <= totalQuestions) {
+            jumpToQuestion(newIndex);
+        }
+    }
+
+    function updateNavButtons() {
+        document.getElementById('prev-btn').style.display = currentQuestionIndex === 1 ? 'none' : 'block';
+        if (currentQuestionIndex === totalQuestions) {
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('submit-btn').style.display = 'block';
+        } else {
+            document.getElementById('next-btn').style.display = 'block';
+            document.getElementById('submit-btn').style.display = 'none';
+        }
+    }
+    updateNavButtons();
+
+    document.getElementById('quiz-form').addEventListener('change', function() {
+        const formData = new FormData(this);
+        let answeredCount = 0;
+        
+        for (let i = 1; i <= totalQuestions; i++) {
+            if (formData.has(`q${i}`)) {
+                answeredCount++;
+                document.getElementById(`grid-i-${i}`).classList.add('answered');
+            }
+        }
+        
+        const progressPercent = Math.round((answeredCount / totalQuestions) * 100);
+        document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+        document.getElementById('progress-text').textContent = `تطور الحل بالمنصة: ${progressPercent}% (${answeredCount}/${totalQuestions})`;
+    });
+
+    function confirmSubmission() {
+        const confirmAction = confirm("هل أنت متأكد تماماً من رغبتك في تسليم ورقة الإجابة وقفله؟");
+        if (confirmAction) {
+            submitQuiz();
+        }
+    }
+
+    function submitQuiz() {
+        clearInterval(countdownInterval);
+        
+        let score = 0;
+        const formElement = document.getElementById('quiz-form');
+        const formData = new FormData(formElement);
+
+        for (let key in correctAnswers) {
+            if (formData.get(key) === correctAnswers[key]) { score++; }
+        }
+
+        const percent = Math.round((score / totalQuestions) * 100);
+        
+        document.getElementById('final-score').innerHTML = `<span>${score}</span> / ${totalQuestions}`;
+        
+        // تعديل الرقم الخاص بك والرسالة لتعود للشكل الكلاسيكي المباشر
+        const myPhoneNumber = "201208048835"; 
+        const messageText = `أهلاً دكتور معاذ، أنا الطالب: ${studentName} 👋\nلقد انتهيت من حل الاختبار الشامل بالكامل.\nدرجتي هي: ${score} من 30 بـنسبة (${percent}%).\nبرجاء إرسال نموذج الإجابة الـ PDF! 🔥`;
+        
+        document.getElementById('whatsapp-private-link').href = `https://wa.me/${myPhoneNumber}?text=${encodeURIComponent(messageText)}`;
+
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-box').style.display = 'block';
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('contextmenu', event => event.preventDefault());
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && (e.keyCode === 67 || e.keyCode === 86 || e.keyCode === 85 || e.keyCode === 73)) {
+            e.preventDefault();
+        }
+    });
+</script>
+
+</body>
+</html>
